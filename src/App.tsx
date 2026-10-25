@@ -1,7 +1,8 @@
 import { useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 
+import { queryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/store/auth";
 import { useThemeStore } from "@/store/theme";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -22,6 +23,8 @@ const StudentsManagementPage = lazy(() => import("@/pages/admin/StudentsManageme
 const AdminDashboard = lazy(() => import("@/pages/admin/AdminDashboard").then(m => ({ default: m.AdminDashboard })));
 const ReferenceManagementPage = lazy(() => import("@/pages/admin/ReferenceManagementPage").then(m => ({ default: m.ReferenceManagementPage })));
 const ShopManagementPage = lazy(() => import("@/pages/admin/ShopManagementPage").then(m => ({ default: m.ShopManagementPage })));
+const ServicesManagementPage = lazy(() => import("@/pages/admin/ServicesManagementPage").then(m => ({ default: m.ServicesManagementPage })));
+const ServicesPage = lazy(() => import("@/pages/ServicesPage").then(m => ({ default: m.ServicesPage })));
 const ForumPage = lazy(() => import("@/pages/ForumPage").then(m => ({ default: m.ForumPage })));
 const TopicPage = lazy(() => import("@/pages/TopicPage").then(m => ({ default: m.TopicPage })));
 const RatingPage = lazy(() => import("@/pages/RatingPage").then(m => ({ default: m.RatingPage })));
@@ -35,42 +38,6 @@ function PageLoader() {
   );
 }
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: (failureCount, error) => {
-        // Не повторяем запросы при 401/403/404
-        if (
-          error &&
-          typeof error === "object" &&
-          "response" in error &&
-          error.response &&
-          typeof error.response === "object" &&
-          "status" in error.response
-        ) {
-          const status = error.response.status as number;
-          if ([401, 403, 404].includes(status)) {
-            return false;
-          }
-        }
-        return failureCount < 1;
-      },
-      refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000, // 5 минут
-      gcTime: 10 * 60 * 1000, // 10 минут (было cacheTime)
-    },
-    mutations: {
-      retry: false,
-      onError: (error) => {
-        // Глобальная обработка ошибок мутаций
-        if (import.meta.env.DEV) {
-          // eslint-disable-next-line no-console
-          console.error("Mutation error:", error);
-        }
-      },
-    },
-  },
-});
 
 function AppRoutes() {
   const { checkAuth, isAuthenticated, isLoading } = useAuthStore();
@@ -79,6 +46,16 @@ function AppRoutes() {
     checkAuth();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // checkAuth стабилен, не нужно в зависимостях
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === "access_token" && event.newValue === null) {
+        useAuthStore.getState().logout();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   if (isLoading) {
     return (
@@ -110,6 +87,7 @@ function AppRoutes() {
       >
         <Route path="/home" element={<HomePage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/services" element={<ServicesPage />} />
         <Route path="/recommendations" element={<RecommendationsPage />} />
         <Route path="/rating" element={<RatingPage />} />
         <Route path="/shop" element={<ShopPage />} />
@@ -128,6 +106,7 @@ function AppRoutes() {
         <Route path="/admin/students" element={<StudentsManagementPage />} />
         <Route path="/admin/reference" element={<ReferenceManagementPage />} />
         <Route path="/admin/shop" element={<ShopManagementPage />} />
+        <Route path="/admin/services" element={<ServicesManagementPage />} />
       </Route>
 
       {/* Common Routes (for all authenticated users) */}

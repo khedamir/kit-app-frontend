@@ -14,6 +14,7 @@ import {
   ArrowRight,
   PenLine,
   Trophy,
+  ClipboardList,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSkillMap, useUpdateProfile } from "@/hooks/useStudent";
@@ -28,6 +29,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 import { studentApi } from "@/api/student";
 import { useAuthStore } from "@/store/auth";
+import { getApiErrorMessage } from "@/lib/error-handler";
 
 export function ProfilePage() {
   const { data: skillMap, isLoading, error } = useSkillMap();
@@ -48,6 +50,9 @@ export function ProfilePage() {
   });
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [restoreUntil, setRestoreUntil] = useState("");
+  const [isLoadingDeletionPolicy, setIsLoadingDeletionPolicy] = useState(false);
 
   if (isLoading) {
     return (
@@ -106,12 +111,13 @@ export function ProfilePage() {
   const handleConfirmDeleteAccount = async () => {
     setIsDeleting(true);
     try {
-      await studentApi.deleteMyAccount();
+      const result = await studentApi.deleteMyAccount();
       deleteAccountLocally();
-      showSuccess("Аккаунт успешно удалён");
+      const until = new Date(new Date(result.deletion_expires_at).getTime() - 1).toLocaleDateString("ru-RU", { timeZone: "Europe/Moscow" });
+      showSuccess(`Аккаунт удалён. Восстановление доступно до ${until} включительно`);
       navigate("/login", { replace: true });
-    } catch {
-      // Если нужно, можно вывести отдельное сообщение об ошибке
+    } catch (err) {
+      setDeleteError(getApiErrorMessage(err, "Не удалось удалить аккаунт"));
     } finally {
       setIsDeleting(false);
     }
@@ -273,8 +279,8 @@ export function ProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Points, Balance & Skill Map Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Profile sections */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Points Card */}
         <Link to="/rating">
           <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
@@ -330,7 +336,7 @@ export function ProfilePage() {
         </Card>
 
         {/* Skill Map Card */}
-        <Card className="hover:shadow-md transition-shadow sm:col-span-2 lg:col-span-1">
+        <Card className="hover:shadow-md transition-shadow h-full">
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -350,6 +356,24 @@ export function ProfilePage() {
             </div>
           </CardContent>
         </Card>
+        <Link to="/services">
+          <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 shrink-0 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <ClipboardList className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-medium">Услуги колледжа</p>
+                    <p className="text-sm text-muted-foreground">Используй SOM для оплаты услуг</p>
+                  </div>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
       {/* Questionnaire Section - subtle container */}
@@ -474,16 +498,30 @@ export function ProfilePage() {
       {/* Delete Account Section */}
       <div className="pt-4 border-t border-border/40 space-y-3">
         <p className="text-xs text-muted-foreground max-w-2xl">
-          Удаление аккаунта необратимо. Ваш профиль, анкета и баллы будут удалены.
-          Темы и сообщения на форуме останутся с пометкой «Удаленный аккаунт».
+          После удаления аккаунт станет недоступен, а профиль, анкета, баллы и SOM
+          сохранятся до конца текущего семестра — 30 июня или 31 декабря включительно.
+          До этой даты можно восстановить аккаунт через регистрацию с прежней почтой,
+          прежним паролем и данными того же студента.
         </p>
         <Button
           variant="outline"
           className="border-destructive/50 text-destructive hover:bg-destructive/10 w-full sm:w-auto"
-          onClick={() => setIsDeleteDialogOpen(true)}
+          disabled={isLoadingDeletionPolicy || isDeleting}
+          onClick={async () => {
+            setDeleteError("");
+            setIsLoadingDeletionPolicy(true);
+            try {
+              const policy = await studentApi.getDeletionPolicy();
+              setRestoreUntil(new Date(new Date(policy.deletion_expires_at).getTime() - 1).toLocaleDateString("ru-RU", { timeZone: "Europe/Moscow" }));
+              setIsDeleteDialogOpen(true);
+            } catch (err) {
+              setDeleteError(getApiErrorMessage(err, "Не удалось получить срок восстановления"));
+            } finally { setIsLoadingDeletionPolicy(false); }
+          }}
         >
           Удалить аккаунт
         </Button>
+        {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
       </div>
 
       {/* Delete Account Dialog */}
@@ -491,7 +529,7 @@ export function ProfilePage() {
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
         title="Удалить аккаунт?"
-        description="Ваш профиль, анкета и баллы будут удалены. Темы и сообщения на форуме останутся с пометкой «Удаленный аккаунт». Это действие нельзя отменить."
+        description={`Вы выйдете из аккаунта на всех устройствах. Восстановление с прежней почтой, прежним паролем и данными того же студента доступно до ${restoreUntil} включительно (по Москве). После этого данные аккаунта удаляются окончательно. Сообщения на форуме сохраняются от «Удалённого аккаунта».`}
         confirmLabel="Удалить аккаунт"
         cancelLabel="Отмена"
         variant="destructive"

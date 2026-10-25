@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { API_BASE_URL } from "@/config/api";
 import { handleError } from "@/lib/error-handler";
+import { clearAuthSession } from "@/lib/auth-session";
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -29,10 +30,16 @@ apiClient.interceptors.response.use(
       _retry?: boolean;
     };
 
+    if ((error.response?.data as { code?: string } | undefined)?.code === "SESSION_REVOKED") {
+      clearAuthSession();
+      window.location.href = `${import.meta.env.BASE_URL}login`;
+      return Promise.reject(error);
+    }
+
     // Если 401 и это не повторный запрос и не запрос на login/refresh
     if (
       error.response?.status === 401 &&
-      !originalRequest._retry &&
+      originalRequest && !originalRequest._retry &&
       !originalRequest.url?.includes("/auth/login") &&
       !originalRequest.url?.includes("/auth/refresh")
     ) {
@@ -52,6 +59,8 @@ apiClient.interceptors.response.use(
           );
 
           const { access_token } = response.data;
+          // Ignore a refresh response from a session that was deleted or replaced.
+          if (localStorage.getItem("refresh_token") !== refreshToken) return Promise.reject(error);
           localStorage.setItem("access_token", access_token);
 
           originalRequest.headers.Authorization = `Bearer ${access_token}`;
@@ -59,15 +68,15 @@ apiClient.interceptors.response.use(
         } catch (refreshError) {
           // Refresh failed - очищаем токены
           handleError(refreshError, "apiClient.refreshToken");
-          localStorage.removeItem("access_token");
-          localStorage.removeItem("refresh_token");
-          window.location.href = "/login";
+          if (localStorage.getItem("refresh_token") === refreshToken) {
+            clearAuthSession();
+            window.location.href = `${import.meta.env.BASE_URL}login`;
+          }
         }
       } else {
         // Нет refresh token - редирект на логин
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("refresh_token");
-        window.location.href = "/login";
+        clearAuthSession();
+        window.location.href = `${import.meta.env.BASE_URL}login`;
       }
     }
 

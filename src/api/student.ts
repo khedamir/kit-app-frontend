@@ -84,7 +84,10 @@ export const studentApi = {
   },
 
   // Self-delete account
-  deleteMyAccount: async (): Promise<void> => {
-    await apiClient.delete("/students/me");
+  getDeletionPolicy: async (): Promise<{ deletion_expires_at: string }> => {
+    return (await apiClient.get("/students/me/deletion-policy")).data;
+  },
+  deleteMyAccount: async (): Promise<{ deletion_expires_at: string }> => {
+    return (await apiClient.delete("/students/me")).data;
   },
 };

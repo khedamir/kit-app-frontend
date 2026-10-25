@@ -78,9 +78,11 @@ export function RegisterPage() {
             <GraduationCap className="w-8 h-8 text-primary" />
           </div>
           <div>
-            <CardTitle className="text-2xl font-bold">Регистрация студента</CardTitle>
+            <CardTitle className="text-2xl font-bold">Регистрация и восстановление</CardTitle>
             <CardDescription className="mt-2">
-              Аккаунт будет создан только для студентов из сетевого журнала
+              Для студентов из сетевого журнала. Если ты удалил аккаунт в этом семестре,
+              укажи прежнюю почту, прежний пароль и свои данные — профиль восстановится.
+              После окончательного удаления создаётся новый профиль без прежней истории.
             </CardDescription>
           </div>
         </CardHeader>
@@ -207,7 +209,7 @@ export function RegisterPage() {
                     Регистрация...
                   </>
                 ) : (
-                  'Зарегистрироваться'
+                  'Зарегистрироваться / восстановить'
                 )}
               </Button>
 

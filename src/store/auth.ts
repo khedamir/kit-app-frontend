@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { User, RegisterCredentials } from '@/types'
 import { authApi } from '@/api'
+import { clearAuthSession } from '@/lib/auth-session'
+import { queryClient } from '@/lib/query-client'
 
 interface AuthState {
   user: User | null
@@ -27,6 +29,7 @@ export const useAuthStore = create<AuthState>()(
       login: async (email: string, password: string) => {
         const response = await authApi.login({ email, password })
         
+        queryClient.clear()
         localStorage.setItem('access_token', response.access_token)
         localStorage.setItem('refresh_token', response.refresh_token)
         
@@ -44,6 +47,7 @@ export const useAuthStore = create<AuthState>()(
           throw new Error('Регистрация доступна только для студентов')
         }
 
+        queryClient.clear()
         localStorage.setItem('access_token', response.access_token)
         localStorage.setItem('refresh_token', response.refresh_token)
 
@@ -55,8 +59,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        localStorage.removeItem('access_token')
-        localStorage.removeItem('refresh_token')
+        clearAuthSession()
         set({
           user: null,
           isAuthenticated: false,
@@ -86,8 +89,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       deleteAccountLocally: () => {
-        localStorage.removeItem('access_token')
-        localStorage.removeItem('refresh_token')
+        clearAuthSession()
         set({
           user: null,
           isAuthenticated: false,
