@@ -38,7 +38,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { getApiErrorMessage } from "@/lib/error-handler";
 import { StudentDetailDialog } from "@/components/students/StudentDetailDialog";
 import { ChangePointsDialog } from "@/components/admin/ChangePointsDialog";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/useToast";
 import type { AdminStudentsFilters, AdminStudentItem } from "@/types";
 
 function StudentRow({
@@ -205,7 +205,7 @@ export function StudentsManagementPage() {
 
   const students = data?.students || [];
   const pagination = data?.pagination;
-  const groups = groupsData?.groups || [];
+  const groups = useMemo(() => groupsData?.groups ?? [], [groupsData]);
 
   // Options for selects
   const groupOptions = useMemo(() => [

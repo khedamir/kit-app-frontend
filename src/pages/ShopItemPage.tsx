@@ -16,7 +16,7 @@ import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useCreatePurchaseRequest, useShopItem } from "@/hooks/useShop";
 import { useSkillMap } from "@/hooks/useStudent";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/useToast";
 import { getApiErrorMessage } from "@/lib/error-handler";
 import { resolveShopImageUrl } from "@/lib/resolve-shop-image-url";
 

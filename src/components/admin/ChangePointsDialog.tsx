@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Loader2, Plus, Minus, Award, AlertTriangle, Coins } from "lucide-react";
 import {
   Dialog,
@@ -22,7 +22,12 @@ interface ChangePointsDialogProps {
   onSuccess?: () => void;
 }
 
-export function ChangePointsDialog({
+export function ChangePointsDialog(props: ChangePointsDialogProps) {
+  if (!props.open) return null;
+  return <ChangePointsForm key={props.student?.id} {...props} />;
+}
+
+function ChangePointsForm({
   student,
   open,
   onOpenChange,
@@ -36,7 +41,7 @@ export function ChangePointsDialog({
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const categories = categoriesData?.categories || [];
+  const categories = useMemo(() => categoriesData?.categories ?? [], [categoriesData]);
 
   // Разделяем категории
   const rewardCategories = useMemo(
@@ -91,16 +96,6 @@ export function ChangePointsDialog({
 
     return options;
   }, [rewardCategories, penaltyCategories, customCategory]);
-
-  // Сброс формы при открытии/закрытии
-  useEffect(() => {
-    if (open) {
-      setSelectedCategoryId("none");
-      setCustomPoints("");
-      setDescription("");
-      setError(null);
-    }
-  }, [open]);
 
   // Расчёт баллов и SOM
   const pointsToAdd = useMemo(() => {

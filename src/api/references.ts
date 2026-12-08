@@ -1,14 +1,9 @@
 import { apiClient } from "./client";
-import type { Skill, SkillCategory, Interest, Role } from "@/types";
+import type { Skill, Interest, Role } from "@/types";
 
 export const referencesApi = {
   getSkills: async (): Promise<Skill[]> => {
     const { data } = await apiClient.get<Skill[]>("/skills");
-    return data;
-  },
-
-  getSkillCategories: async (): Promise<SkillCategory[]> => {
-    const { data } = await apiClient.get<SkillCategory[]>("/skill-categories");
     return data;
   },
 

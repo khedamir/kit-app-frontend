@@ -1,7 +1,6 @@
 import { AlertTriangle } from "lucide-react";
 import { useSkillMap } from "@/hooks/useStudent";
 import { useAuthStore } from "@/store/auth";
-import { Link } from "react-router-dom";
 
 export function VerificationBanner() {
   const user = useAuthStore((state) => state.user);
@@ -28,16 +27,11 @@ export function VerificationBanner() {
             Аккаунт не подтверждён
           </div>
           <div className="text-xs mt-0.5">
-            Заполните профиль (ФИО, группа, дата рождения), чтобы мы могли
-            найти вас в базе журнала и привязать данные об успеваемости.
+            Обратитесь к администратору: ваш аккаунт ещё не связан с записью
+            в учебном журнале. Личные данные обновляются из журнала автоматически.
           </div>
         </div>
-        <Link
-          to="/profile"
-          className="text-xs font-medium text-red-900 underline underline-offset-2 whitespace-nowrap"
-        >
-          Заполнить профиль
-        </Link>
+
       </div>
     </div>
   );

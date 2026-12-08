@@ -1,43 +1,24 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { studentApi } from '@/api'
-import type { StudentProfileUpdate, SkillInput } from '@/types'
+import type { SkillInput } from '@/types'
 import { useAuthStore } from '@/store/auth'
 
 export const studentKeys = {
   all: ['student'] as const,
-  profile: () => [...studentKeys.all, 'profile'] as const,
   skillMap: () => [...studentKeys.all, 'skill-map'] as const,
   recommendations: () => [...studentKeys.all, 'recommendations'] as const,
   rating: () => [...studentKeys.all, 'rating'] as const,
 }
 
-export function useStudentProfile() {
-  const userId = useAuthStore((state) => state.user?.id)
-
-  return useQuery({
-    queryKey: [...studentKeys.profile(), userId],
-    queryFn: studentApi.getProfile,
-  })
-}
-
 export function useSkillMap() {
-  const userId = useAuthStore((state) => state.user?.id)
+  const user = useAuthStore((state) => state.user)
 
   return useQuery({
-    queryKey: [...studentKeys.skillMap(), userId],
+    queryKey: [...studentKeys.skillMap(), user?.id],
     queryFn: studentApi.getSkillMap,
-  })
-}
-
-export function useUpdateProfile() {
-  const queryClient = useQueryClient()
-  
-  return useMutation({
-    mutationFn: (data: StudentProfileUpdate) => studentApi.updateProfile(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: studentKeys.profile() })
-      queryClient.invalidateQueries({ queryKey: studentKeys.skillMap() })
-    },
+    enabled: user?.role === 'student',
+    refetchOnWindowFocus: true,
+    refetchInterval: 60000,
   })
 }
 

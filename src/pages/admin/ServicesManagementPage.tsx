@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/useToast";
 import { getApiErrorMessage } from "@/lib/error-handler";
 import type { CollegeService, ServiceCategory, ServiceRequest } from "@/api/services";
 import { useCollegeServices, useServiceCategories, useServiceRequests, useSaveCollegeService, useSaveServiceCategory, useReviewServiceRequest } from "@/hooks/useServices";

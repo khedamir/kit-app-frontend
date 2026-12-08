@@ -26,6 +26,9 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
+    // Autocomplete cancels superseded requests as the student keeps typing.
+    if (axios.isCancel(error)) return Promise.reject(error);
+
     const originalRequest = error.config as InternalAxiosRequestConfig & {
       _retry?: boolean;
     };

@@ -22,11 +22,6 @@ export async function getTopics(
   return data;
 }
 
-export async function getTopic(topicId: number): Promise<ForumTopic> {
-  const { data } = await apiClient.get<ForumTopic>(`/forum/topics/${topicId}`);
-  return data;
-}
-
 export async function createTopic(input: CreateTopicInput): Promise<ForumTopic> {
   const { data } = await apiClient.post<ForumTopic>("/forum/topics", input);
   return data;

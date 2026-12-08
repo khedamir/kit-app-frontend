@@ -3,6 +3,8 @@
  * В production режиме ошибки логируются, но не выводятся в консоль
  */
 
+import { isAxiosError } from "axios";
+
 interface ErrorInfo {
   message: string;
   code?: string;
@@ -10,7 +12,7 @@ interface ErrorInfo {
 }
 
 export function handleError(error: unknown, context?: string): ErrorInfo {
-  let errorInfo: ErrorInfo = {
+  const errorInfo: ErrorInfo = {
     message: "Произошла ошибка. Пожалуйста, попробуйте позже.",
   };
 
@@ -30,29 +32,13 @@ export function handleError(error: unknown, context?: string): ErrorInfo {
   // Логирование только в development
   if (import.meta.env.DEV) {
     const logContext = context ? `[${context}]` : "";
-    // eslint-disable-next-line no-console
-    console.error(`${logContext} Error:`, error);
+    // Axios errors contain request bodies and headers (passwords, codes, tokens).
+    console.error(`${logContext} Error:`, isAxiosError(error)
+      ? { code: error.code, status: error.response?.status }
+      : { name: error instanceof Error ? error.name : "UnknownError" });
   }
 
   return errorInfo;
-}
-
-export function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  if (typeof error === "string") {
-    return error;
-  }
-  if (
-    error &&
-    typeof error === "object" &&
-    "message" in error &&
-    typeof error.message === "string"
-  ) {
-    return error.message;
-  }
-  return "Произошла неизвестная ошибка";
 }
 
 /**

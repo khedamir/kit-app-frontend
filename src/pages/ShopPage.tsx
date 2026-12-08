@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCreatePurchaseRequest, useMyPurchaseRequests, useShopItems } from "@/hooks/useShop";
 import { useSkillMap } from "@/hooks/useStudent";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/useToast";
 import { getApiErrorMessage } from "@/lib/error-handler";
 import { resolveShopImageUrl } from "@/lib/resolve-shop-image-url";
 import type { ShopItem } from "@/types";

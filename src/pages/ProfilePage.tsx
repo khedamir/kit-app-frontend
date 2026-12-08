@@ -5,8 +5,6 @@ import {
   Briefcase,
   Sparkles,
   Code2,
-  Save,
-  Edit3,
   Coins,
   Award,
   History,
@@ -17,37 +15,25 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useSkillMap, useUpdateProfile } from "@/hooks/useStudent";
+import { useSkillMap } from "@/hooks/useStudent";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { QuestionnaireModal } from "@/components/QuestionnaireModal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/useToast";
 import { studentApi } from "@/api/student";
 import { useAuthStore } from "@/store/auth";
 import { getApiErrorMessage } from "@/lib/error-handler";
 
 export function ProfilePage() {
   const { data: skillMap, isLoading, error } = useSkillMap();
-  const updateProfile = useUpdateProfile();
   const navigate = useNavigate();
   const { showSuccess } = useToast();
   const deleteAccountLocally = useAuthStore((state) => state.deleteAccountLocally);
 
-  const [isEditing, setIsEditing] = useState(false);
   const [isQuestionnaireOpen, setIsQuestionnaireOpen] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [formData, setFormData] = useState({
-    first_name: "",
-    last_name: "",
-    group_name: "",
-    middle_name: "",
-    birthday: "",
-  });
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -79,34 +65,8 @@ export function ProfilePage() {
 
   const fullName =
     profile.first_name && profile.last_name
-      ? `${profile.first_name} ${profile.middle_name ? profile.middle_name + " " : ""}${profile.last_name}`
+      ? [profile.last_name, profile.first_name, profile.middle_name].filter(Boolean).join(" ")
       : "Не указано";
-
-  const handleEdit = () => {
-    setSaveError(null);
-    setFormData({
-      first_name: profile.first_name || "",
-      last_name: profile.last_name || "",
-      group_name: profile.group_name || "",
-      middle_name: profile.middle_name || "",
-      birthday: profile.birthday || "",
-    });
-    setIsEditing(true);
-  };
-
-  const handleSave = async () => {
-    setSaveError(null);
-    try {
-      await updateProfile.mutateAsync(formData);
-      setIsEditing(false);
-    } catch {
-      setSaveError("Не удалось сохранить изменения");
-    }
-  };
-
-  const handleCancel = () => {
-    setIsEditing(false);
-  };
 
   const handleConfirmDeleteAccount = async () => {
     setIsDeleting(true);
@@ -143,138 +103,15 @@ export function ProfilePage() {
             </AvatarFallback>
           </Avatar>
 
-          <div className="pt-14 sm:pt-0 sm:pl-32">
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-              <div className="space-y-2">
-                {isEditing ? (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="first_name">Имя</Label>
-                        <Input
-                          id="first_name"
-                          value={formData.first_name}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              first_name: e.target.value,
-                            }))
-                          }
-                          placeholder="Введите имя"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="last_name">Фамилия</Label>
-                        <Input
-                          id="last_name"
-                          value={formData.last_name}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              last_name: e.target.value,
-                            }))
-                          }
-                          placeholder="Введите фамилию"
-                        />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="group_name">Группа</Label>
-                        <Input
-                          id="group_name"
-                          value={formData.group_name}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              group_name: e.target.value,
-                            }))
-                          }
-                          placeholder="Например: ИС-11"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="middle_name">Отчество (как в журнале)</Label>
-                        <Input
-                          id="middle_name"
-                          value={formData.middle_name}
-                          onChange={(e) =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              middle_name: e.target.value,
-                            }))
-                          }
-                          placeholder="Например: Сергеевич"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="birthday">Дата рождения (для точного совпадения)</Label>
-                      <Input
-                        id="birthday"
-                        type="date"
-                        value={formData.birthday}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            birthday: e.target.value,
-                          }))
-                        }
-                      />
-                    </div>
-                    {saveError && (
-                      <div className="text-sm text-destructive bg-destructive/10 px-3 py-2 rounded-md">
-                        {saveError}
-                      </div>
-                    )}
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={handleSave}
-                        disabled={updateProfile.isPending}
-                      >
-                        {updateProfile.isPending ? (
-                          <Loader2 className="animate-spin" />
-                        ) : (
-                          <Save className="h-4 w-4" />
-                        )}
-                        Сохранить
-                      </Button>
-                      <Button variant="outline" onClick={handleCancel}>
-                        Отмена
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <h1 className="text-2xl font-bold">{fullName}</h1>
-                    <p className="text-muted-foreground">{profile.email}</p>
-                    {profile.group_name && (
-                      <Badge variant="secondary" className="mt-2">
-                        {profile.group_name}
-                      </Badge>
-                    )}
-                    <div className="mt-2">
-                      {profile.is_verified ? (
-                        <Badge variant="outline" className="border-green-500 text-green-600">
-                          Аккаунт подтверждён
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="border-amber-500 text-amber-600">
-                          Аккаунт не подтверждён
-                        </Badge>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {!isEditing && (
-                <Button variant="outline" size="sm" onClick={handleEdit}>
-                  <Edit3 className="h-4 w-4" />
-                  <span className="hidden sm:inline">Редактировать</span>
-                </Button>
-              )}
+          <div className="pt-14 sm:pt-0 sm:pl-32 space-y-3">
+            <h1 className="text-2xl font-bold">{fullName}</h1>
+            <p className="text-muted-foreground break-all">{profile.email}</p>
+            <div className="flex flex-wrap gap-2">
+              {profile.group_name && <Badge variant="secondary">{profile.group_name}</Badge>}
+              <Badge variant="outline">{profile.is_verified ? "Данные из учебного журнала" : "Привязка к журналу отсутствует"}</Badge>
             </div>
+            {profile.birthday && <p className="text-sm text-muted-foreground">Дата рождения: {new Date(profile.birthday + "T12:00:00").toLocaleDateString("ru-RU")}</p>}
+            <p className="text-xs text-muted-foreground">ФИО, группа и дата рождения обновляются автоматически из учебного журнала. Если заметишь ошибку, обратись в учебную часть.</p>
           </div>
         </CardContent>
       </Card>

@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getTopics,
-  getTopic,
   createTopic,
   updateTopic,
   deleteTopic,
@@ -16,7 +15,6 @@ import type {
   CreateMessageInput,
   UpdateMessageInput,
   ForumMessage,
-  ForumTopic,
   TopicsResponse,
   MessagesResponse,
 } from "@/types";
@@ -71,14 +69,6 @@ export function useTopics(page = 1) {
   return useQuery<TopicsResponse>({
     queryKey: forumKeys.topicsList(page),
     queryFn: () => getTopics(page),
-  });
-}
-
-export function useTopic(topicId: number) {
-  return useQuery<ForumTopic>({
-    queryKey: forumKeys.topic(topicId),
-    queryFn: () => getTopic(topicId),
-    enabled: !!topicId,
   });
 }
 

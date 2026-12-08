@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/useToast";
 import { useMyServiceRequests, useStudentServices, useSubmitServiceRequest } from "@/hooks/useServices";
 import { getApiErrorMessage } from "@/lib/error-handler";
 import type { CollegeService } from "@/api/services";

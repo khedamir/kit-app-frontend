@@ -2,13 +2,9 @@ import * as React from "react";
 import { CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import { ToastContext } from "@/hooks/useToast";
+
 const TOAST_DURATION = 3000;
-
-interface ToastContextValue {
-  showSuccess: (message: string) => void;
-}
-
-const ToastContext = React.createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [message, setMessage] = React.useState<string | null>(null);
@@ -53,12 +49,4 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       </div>
     </ToastContext.Provider>
   );
-}
-
-export function useToast() {
-  const ctx = React.useContext(ToastContext);
-  if (!ctx) {
-    throw new Error("useToast must be used within ToastProvider");
-  }
-  return ctx;
 }

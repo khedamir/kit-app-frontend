@@ -44,7 +44,7 @@ const navItems: NavItem[] = [
 ];
 
 // Хук для фильтрации навигации по роли
-export function useNavItems() {
+function useNavItems() {
   const { user } = useAuthStore();
   const role = user?.role;
 

@@ -8,7 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/useToast";
 import { getApiErrorMessage } from "@/lib/error-handler";
 import { resolveShopImageUrl } from "@/lib/resolve-shop-image-url";
 import type { ShopItem } from "@/types";

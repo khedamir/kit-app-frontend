@@ -17,14 +17,11 @@ export interface LoginCredentials {
 }
 
 export interface RegisterCredentials {
+  email_code: string;
   email: string;
   password: string;
-  // Данные для подтверждения в сетевом журнале
-  last_name: string;
-  first_name: string;
-  middle_name?: string;
-  group_code: string;
-  birthday?: string;
+  student_workflow_id: number;
+  mode?: "create" | "restore";
 }
 
 // Student Profile
@@ -41,15 +38,6 @@ export interface StudentProfile {
   total_som?: number;
   current_month_points?: number;
   is_verified?: boolean;
-}
-
-export interface StudentProfileUpdate {
-  first_name?: string;
-  last_name?: string;
-  group_name?: string;
-  // Данные для повторной верификации в журнале
-  middle_name?: string;
-  birthday?: string;
 }
 
 // Справочники
@@ -95,9 +83,6 @@ export interface SkillMap {
   roles: Role[];
   skills: StudentSkill[];
 }
-
-// Детальная информация о студенте (для просмотра профиля другого студента)
-export interface StudentDetail extends SkillMap {}
 
 // Student Rating
 export interface RatingStudent {
@@ -228,23 +213,6 @@ export interface PointCategory {
   points: number;
   is_penalty: boolean;
   is_custom: boolean;
-}
-
-export interface PointTransaction {
-  id: number;
-  points: number;
-  som_earned: number;
-  description: string;
-  category: {
-    id: number;
-    name: string;
-    is_penalty: boolean;
-  } | null;
-  created_by: {
-    id: number;
-    email: string;
-  } | null;
-  created_at: string;
 }
 
 export interface AddPointsRequest {
